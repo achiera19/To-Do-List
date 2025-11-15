@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo list Website</title>
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.2.0/css/line.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <p class="heading">To Do list</p>
+
+        <div class="textarea">
+            <input type="text" class="textbox" placeholder="Enter your thoughts...">
+            <button class="addbtn">+</button>
+        </div>
+
+        <ul class="listbox"></ul>
+    </div>
+
+<script>
+const addbtn = document.querySelector(".addbtn");
+const textbox = document.querySelector(".textbox");
+const listbox = document.querySelector(".listbox");
+
+
+textbox.addEventListener("keyup", () => {
+    addbtn.classList.toggle("active", textbox.value.trim().length > 0);
+});
+
+
+addbtn.addEventListener("click", () => {
+    if (textbox.value.trim().length > 0) {
+        createList(textbox.value.trim());
+        saveData();
+        textbox.value = "";
+        addbtn.classList.remove("active");
+    }
+});
+
+
+function createList(text) {
+    const id = "check_" + Date.now(); // supaya id unik
+    const listitem = document.createElement("li");
+
+    listitem.innerHTML = `
+        <label class="label">
+            <input type="checkbox" id="${id}" class="check">
+            <span class="done"><i class="uil uil-check"></i></span>
+        </label>
+
+        <p>${text}</p>
+        <i class="uil uil-trash-alt"></i>
+    `;
+
+   
+    listitem.querySelector(".check").addEventListener("change", () => {
+        listitem.classList.toggle("completed");
+        saveData();
+    });
+
+    
+    listitem.querySelector(".uil-trash-alt").addEventListener("click", () => {
+        listitem.remove();
+        saveData();
+    });
+
+    listbox.appendChild(listitem);
+}
+
+
+function saveData() {
+    localStorage.setItem("todolist", listbox.innerHTML);
+}
+
+
+window.addEventListener("load", () => {
+    if (localStorage.getItem("todolist")) {
+        listbox.innerHTML = localStorage.getItem("todolist");
+
+        
+        listbox.querySelectorAll("li").forEach(li => {
+            li.querySelector(".check").addEventListener("change", () => {
+                li.classList.toggle("completed");
+                saveData();
+            });
+
+            li.querySelector(".uil-trash-alt").addEventListener("click", () => {
+                li.remove();
+                saveData();
+            });
+        });
+    }
+});
+</script>
+</body>
+</html>
